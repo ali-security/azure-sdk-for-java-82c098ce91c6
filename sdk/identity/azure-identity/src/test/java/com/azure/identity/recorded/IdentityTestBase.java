@@ -12,7 +12,7 @@ import com.azure.core.test.models.*;
 import com.azure.core.util.Configuration;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.List;
 
 public class IdentityTestBase extends TestProxyTestBase {
@@ -62,7 +62,10 @@ public class IdentityTestBase extends TestProxyTestBase {
         if (interceptorManager.isPlaybackMode()) {
             List<TestProxyRequestMatcher> customMatchers = new ArrayList<>();
             customMatchers.add(new BodilessMatcher());
-            customMatchers.add(new CustomMatcher().setExcludedHeaders(Collections.singletonList("X-MRC-CV")));
+            // x-client-OS/-CPU/-VER are msal4j telemetry headers describing the host that made the
+            // recording (Windows 11, amd64); they differ on every CI runner, so playback ignores them.
+            customMatchers.add(new CustomMatcher().setExcludedHeaders(
+                Arrays.asList("X-MRC-CV", "x-client-OS", "x-client-CPU", "x-client-VER")));
             interceptorManager.addMatchers(customMatchers);
         }
 
